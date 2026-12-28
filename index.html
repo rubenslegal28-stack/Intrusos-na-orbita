@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Intruso na Órbita</title>
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:#10131f;color:#eef;font:15px system-ui,sans-serif;overflow:hidden;touch-action:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+.tela{position:fixed;inset:0;background:#10131ff2;overflow:auto;touch-action:pan-y;padding:16px;display:none;z-index:5}
+.caixa{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+h1{margin:4px 0;color:#7ef0c8;text-align:center}h3{margin:6px 0 0}
+button,input,select{font:inherit;border-radius:10px;border:1px solid #46507a;background:#232a45;color:#eef;padding:10px 12px}
+button{cursor:pointer;font-weight:600}button:disabled{opacity:.35}
+button.p{background:#2a9d78;border-color:#7ef0c8}button.on{outline:3px solid #ffd84d}
+.linha{display:flex;gap:8px;flex-wrap:wrap}.linha>*{flex:1}
+.cor{flex:0 0 36px;height:36px;border-radius:50%}
+#hud{position:fixed;top:8px;left:8px;right:8px;pointer-events:none;display:none;z-index:2}
+#barra{height:12px;background:#333a55;border-radius:6px;overflow:hidden}#barra i{display:block;height:100%;background:#57d977;width:0}
+#papel{font-weight:700;margin-top:4px;text-shadow:0 1px 3px #000}
+#lista{font-size:12px;text-shadow:0 1px 3px #000;white-space:pre-line}
+#botoes{position:fixed;right:10px;bottom:14px;display:none;grid-template-columns:repeat(2,78px);gap:8px;z-index:3}
+#botoes button{height:60px;padding:2px;font-size:13px}
+#joy{position:fixed;left:20px;bottom:24px;width:120px;height:120px;border-radius:50%;background:#ffffff18;border:2px solid #ffffff40;display:none;z-index:3;touch-action:none}
+#joy i{position:absolute;width:50px;height:50px;left:33px;top:33px;border-radius:50%;background:#ffffff70}
+#aviso{position:fixed;top:40%;left:0;right:0;text-align:center;font-size:24px;font-weight:800;text-shadow:0 2px 8px #000;pointer-events:none;z-index:8;padding:0 12px}
+#chat{background:#0b0d17;border-radius:10px;padding:8px;height:170px;overflow:auto;touch-action:pan-y;font-size:13px}
+#mini{width:100%;min-height:220px;background:#0b0d17;border-radius:12px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-content:center;justify-content:center}
+.painel{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+header{position:relative;height:230px;border-radius:24px;overflow:hidden;background:linear-gradient(160deg,#2b1d4e,#0d0b22);border:2px solid #ffb454;flex:none}
+header canvas{position:absolute;inset:0;width:100%;height:100%}
+header h1{position:absolute;z-index:1;left:16px;top:10px;margin:0;color:#ffb454;font-size:34px;letter-spacing:3px;text-align:left;line-height:1}
+header small{display:block;color:#ffe9b0;font-size:16px}
+nav{display:flex;flex-direction:column;gap:10px}
+.grande{background:#ffb454;color:#2b1d4e;border:0;font-size:20px;padding:14px}.grande small{display:block;font-size:12px}
+details{background:#1b1836;border:1px solid #54467f;border-radius:14px;padding:12px}summary{font-weight:700;cursor:pointer}
+details>*:not(summary){margin-top:8px}#rede{font-size:13px;color:#aab}
+@media (orientation:landscape) and (min-width:640px){.painel{flex-direction:row-reverse}header{flex:1;height:auto;min-height:300px}nav{width:300px}}
+#revela{background:#0d0b22}#revela1{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+#revela1 h1{font-size:44px;letter-spacing:6px;border:4px solid;border-radius:18px;padding:8px 18px;transform:rotate(-3deg)}
+#revela1.trip h1{color:#ffb454}#revela1.imp h1{color:#d68cff}
+#revela1.imp{background:repeating-linear-gradient(45deg,#1d0f33 0 24px,#160b28 24px 48px)}
+#fila{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:4px}figure{margin:0;font-size:12px}
+#reuniao .caixa{max-width:560px}#reuniao h1{color:#ffb454;font-size:22px}
+#votos{display:grid!important;grid-template-columns:1fr 1fr}
+.cartao{display:flex;align-items:center;gap:6px;padding:4px 6px;background:#1b1836;border-width:0 0 4px;text-align:left;position:relative;min-width:0}
+.cartao canvas{flex:none}.cartao span{overflow:hidden;text-overflow:ellipsis}
+.cartao em{position:absolute;right:4px;top:2px;font-size:10px;color:#ffb454;font-style:normal}
+.cartao.fora{filter:grayscale(1)}#pular{grid-column:1/-1}
+#reuniao{overflow:hidden;padding:62px 10px 10px}
+#reuniao .caixa{height:100%;gap:6px}#reuniao h1{font-size:18px}
+#votos{flex:0 1 auto;max-height:48%;overflow-y:auto;touch-action:pan-y;gap:5px;min-height:90px}
+#reuniao #chat{flex:1 1 0;height:auto;min-height:80px;overscroll-behavior:contain}
+.cartao{padding:0 4px;min-height:44px;flex:none}
+#menu{background:radial-gradient(circle at 50% 0,#2b1d4e,#0d0b22 70%)}
+#menu header{height:300px;border-width:6px;border-color:#54467f;border-radius:30px 30px 16px 16px;box-shadow:0 0 24px #ffb45444,inset 0 0 40px #000}
+#menu header h1{left:0;right:0;text-align:center;font-size:40px;text-shadow:0 4px 0 #7a3f2a}
+.grande{border-bottom:6px solid #a8662a;border-radius:16px}.grande:active{transform:translateY(3px);border-bottom-width:3px}
+@media (orientation:landscape) and (max-height:520px){#menu header{min-height:260px;height:auto}}
+#lobby{padding-top:58px}#titSala{font-size:22px;color:#ffb454}
+#hangar{display:block;width:100%;height:min(52vh,420px);min-height:260px;border-radius:20px;border:4px solid #54467f;touch-action:none}
+#lotacao{position:absolute;right:12px;bottom:10px;background:#000a;border-radius:8px;padding:3px 8px}
+#regras{text-align:center;color:#ffe9b0;font-size:13px}
+#lobby{padding:0;overflow:hidden;touch-action:none}#hangar{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;min-height:0}
+#bSair{position:absolute;left:10px;top:12px}
+#info{position:absolute;left:12px;top:64px;font-size:13px;text-shadow:0 1px 4px #000;pointer-events:none;white-space:pre-line;max-width:80%}#titSala{font-size:18px;color:#ffb454}
+#regras{text-align:left}
+#base{position:absolute;right:14px;bottom:24px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#lotacao{position:static;background:#000a;border-radius:8px;padding:3px 10px}
+#bNote{position:absolute;right:14px;bottom:135px;background:#2a9d78}
+#cfg{display:none;position:absolute;inset:0;background:#000b;align-items:center;justify-content:center;padding:20px;z-index:7}
+#cfg .caixa{width:100%;background:#1b1836;border:3px solid #ffb454;border-radius:18px;padding:16px}
+#bChat{position:absolute;right:54px;top:12px;z-index:8}
+#painelChat{display:none;position:absolute;left:10px;right:10px;top:60px;height:min(45vh,300px);flex-direction:column;gap:6px;background:#0b0d17ee;border:2px solid #ffb454;border-radius:14px;padding:8px;z-index:8}
+#chatL{flex:1;overflow:auto;touch-action:pan-y;font-size:14px}#formL{display:flex;gap:6px}#msgL{flex:1;min-width:0}
+#bTela{position:fixed;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:9;height:38px;padding:0 10px;font-size:13px;background:#232a45e6}
+#bQuit{top:calc(52px + env(safe-area-inset-top))!important;right:8px!important;height:36px}
+#bChat{right:auto!important;left:100px;height:44px}#hud{right:140px!important}#menu,#lobby #info{}#menu{padding-top:56px}#info{top:70px!important}
+#sabota{padding:10px;text-align:center}#tempoS{font-size:12px;margin:6px 0;color:#ffe9b0}
+#mapaS{position:relative;margin:0 auto}#mapaC{width:100%;display:block}
+#mapaS button{position:absolute;transform:translate(-50%,-50%);font-size:11px;padding:6px;white-space:nowrap;background:#7a3f2a;border-color:#ffb454}
+#botoes button{height:52px}#camera,#minimapa{padding:10px}
+#cfg{overflow:auto;touch-action:pan-y;align-items:flex-start!important}#cfg .caixa{margin:40px auto}#cfg select{width:100%}
+#mini{border:6px solid #8a93b8;box-shadow:inset 0 0 24px #000,0 4px 0 #3a3f5c;background:radial-gradient(circle at 8px 8px,#cfd6e6 3px,#0000 4px),radial-gradient(circle at calc(100% - 8px) 8px,#cfd6e6 3px,#0000 4px),radial-gradient(circle at 8px calc(100% - 8px),#cfd6e6 3px,#0000 4px),radial-gradient(circle at calc(100% - 8px) calc(100% - 8px),#cfd6e6 3px,#0000 4px),repeating-linear-gradient(0deg,#1d2238 0 14px,#20263f 14px 28px)}
+#mini button{box-shadow:0 4px 0 #0008}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud"><div id="barra"><i></i></div><div id="papel"></div><div id="lista"></div></div>
+<div id="joy"><i></i></div>
+<div id="botoes">
+<button id="bUsar">Usar (E)</button><button id="bRep">Reportar (R)</button>
+<button id="bKill">Eliminar (Q)</button><button id="bVent">Tubo (V)</button>
+<button id="bSab">⚠ Sabotar</button>
+<button id="bMapa">🗺️ Mapa</button><button id="bEsc">🛡️ Proteger</button>
+</div>
+<div id="aviso"></div>
+<button id="bQuit" style="display:none;position:fixed;right:54px;top:24px;z-index:9;padding:4px 10px;background:#7a2733">Sair</button>
+<button id="bTela">⛶ Tela cheia</button>
+
+<div class="tela" id="menu"><div class="painel">
+<header><h1>INTRUSO<small>na órbita</small></h1><canvas id="ceu"></canvas></header>
+<nav>
+<input id="nome" maxlength="10" placeholder="Seu nome">
+<button class="grande" id="bOff">▶ Jogar com bots<small>funciona offline</small></button>
+<details><summary>👥 Jogar com amigos</summary>
+<div class="linha"><input id="cod" maxlength="6" placeholder="Código da sala"><button id="bEntrar">Entrar</button></div>
+<button id="bCriar">Criar sala</button><div id="rede"></div></details>
+<details><summary>🎨 Meu robô</summary><h3>Cor</h3><div class="linha" id="cores"></div><h3>Na cabeça</h3><div class="linha" id="skins"></div><h3>Roupa</h3><div class="linha" id="roupas"></div></details>
+</nav></div></div>
+
+<div class="tela" id="revela"><div id="revela1"><h1 id="papelR"></h1><p id="subR"></p><div id="fila"></div></div></div>
+
+<div class="tela" id="lobby">
+<canvas id="hangar"></canvas>
+<button id="bSair">‹ Voltar</button>
+<div id="info"><b id="titSala"></b><div id="regras"></div><div id="quem"></div></div>
+<div id="base"><b id="lotacao"></b><button class="grande" id="bComecar">🚀 DECOLAR</button></div>
+<button id="bChat" title="Chat">💬</button>
+<div id="painelChat"><div id="chatL"></div><form id="formL"><input id="msgL" maxlength="80" placeholder="Fale com a tripulação..." autocomplete="off"><button class="p">Enviar</button></form></div>
+<button id="bNote">💻 Usar</button>
+<div id="cfg"><div class="caixa">
+<h3>💻 Ajustar partida</h3>
+<div id="soHost" style="display:contents">
+<label>Mapa</label><select id="mapa"></select>
+<label>Total de jogadores (bots completam)</label><select id="total"></select>
+<label>Impostores</label><select id="nimp"><option>1</option><option>2</option></select>
+<div id="opcoes" style="display:contents"></div>
+<button id="bPadrao">Restaurar padrão</button>
+</div>
+<details><summary>🎨 Trocar meu visual</summary><h3>Cor</h3><div class="linha" id="cores2"></div><h3>Na cabeça</h3><div class="linha" id="skins2"></div><h3>Roupa</h3><div class="linha" id="roupas2"></div></details>
+<button class="p" id="bPronto">Pronto</button>
+</div></div>
+</div>
+
+<div class="tela" id="sabota"><button id="bVoltaS">✕ Fechar</button><div id="tempoS"></div><div id="mapaS"><canvas id="mapaC"></canvas></div></div>
+
+<div class="tela" id="ejecao" style="padding:0;background:#07061a"><canvas id="ejecaoC" style="display:block;width:100%;height:100%"></canvas></div>
+
+<div class="tela" id="camera" style="text-align:center"><button id="bVoltaC">✕ Fechar</button><canvas id="camC" style="display:block;margin:8px auto;width:min(100%,calc((100vh - 90px)*1.45))"></canvas></div>
+<div class="tela" id="minimapa" style="text-align:center"><button id="bVoltaM">✕ Fechar</button><canvas id="minimapaC" style="display:block;margin:8px auto"></canvas></div>
+
+<div class="tela" id="reuniao"><div class="caixa">
+<h1 id="titR"></h1><div id="tempo" style="text-align:center"></div>
+<div id="votos" style="display:flex;flex-direction:column;gap:6px"></div>
+<div id="chat"></div><form id="falar" style="display:flex;gap:8px"><input id="msg" maxlength="80" placeholder="Fale o que quiser..." autocomplete="off" style="flex:1;min-width:0"><button class="p">Enviar</button></form>
+</div></div>
+
+<div class="tela" id="tarefa"><div class="caixa"><h1 id="titT"></h1><div id="dica"></div><div id="mini"></div><button id="bFechar">Fechar</button></div></div>
+
+<div class="tela" id="fim"><div class="caixa"><h1 id="titF"></h1><div id="impostores" style="white-space:pre-line;text-align:center"></div><button class="p" id="bDeNovo">Voltar à sala</button></div></div>
+
+<script src="rede.js"></script>
+<script src="jogo.js"></script>
+</body></html>
