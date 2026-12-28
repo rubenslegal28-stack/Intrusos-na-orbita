@@ -1,7 +1,7 @@
 'use strict';
 const http=require('http'),fs=require('fs'),path=require('path');
 const salas=new Map(); // nome -> Map(id -> {res, estado})
-const tipos={'index.html':'text/html; charset=utf-8','jogo.js':'text/javascript; charset=utf-8','rede.js':'text/javascript; charset=utf-8'};
+const tipos={'vivo.js':'text/javascript; charset=utf-8','voz.js':'text/javascript; charset=utf-8','tres.js':'text/javascript; charset=utf-8','index.html':'text/html; charset=utf-8','jogo.js':'text/javascript; charset=utf-8','rede.js':'text/javascript; charset=utf-8'};
 function avisa(s){const dados='data: '+JSON.stringify([...s].map(([k,v])=>[k,v.estado]))+'\n\n';for(const v of s.values())v.res.write(dados);s.mudou=false}
 setInterval(()=>{for(const s of salas.values())if(s.mudou)avisa(s)},80);
 setInterval(()=>{for(const s of salas.values())for(const v of s.values())v.res.write(': vivo\n\n')},15000);
@@ -20,6 +20,12 @@ http.createServer((req,res)=>{
   let corpo='';req.on('data',d=>{corpo+=d;if(corpo.length>16000)req.destroy()});
   req.on('end',()=>{const s=salas.get(nome),p=s&&s.get(id);
    if(p)try{const v=JSON.parse(corpo);if(v&&typeof v==='object'){p.estado=v;s.mudou=true}}catch(e){}
+   res.writeHead(204);res.end()});return;
+ }
+ if(u.pathname==='/sinal'&&req.method==='POST'){
+  let corpo='';req.on('data',d=>{corpo+=d;if(corpo.length>16000)req.destroy()});
+  req.on('end',()=>{const s=salas.get(nome),alvo=s&&s.get(u.searchParams.get('para'));
+   if(alvo&&s.has(id))try{alvo.res.write('event: sinal\ndata: '+JSON.stringify({de:id,m:JSON.parse(corpo)})+'\n\n')}catch(e){}
    res.writeHead(204);res.end()});return;
  }
  const arq=u.pathname==='/'?'index.html':u.pathname.slice(1);

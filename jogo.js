@@ -745,7 +745,8 @@ function estacao(x,y,tipo,minha){
 }
 function desenha(){
  const W=cv.width=innerWidth,H=cv.height=innerHeight;
- if(!G||!eu)return;
+ if(!G||!eu){window.visao3D?.esconde();return}
+ if(window.visao3D){const m=MAPAS[G.mapa],visao=eu.imp?330*G.r.vi:(G.sab?.tipo==='luz'?110:250)*G.r.vt;window.visao3D.desenha({G,eu,pos,vis,m,meuId,visao,andando,cores:CORES,cx,W,H});return}
  const m=MAPAS[G.mapa],z=Math.max(.7,Math.min(1.3,Math.min(W,H)/480));
  cx.translate(W/2,H/2);cx.scale(z,z);cx.translate(-pos.x,-pos.y);
  cx.fillStyle='#8a93b8';for(const a of m.areas)cx.fillRect(a.x-6,a.y-6,a.w+12,a.h+12);
@@ -801,7 +802,7 @@ function quadro(){
  if(G&&anfitriao)passo(G,dt);
  rede(agora);
  if(G){
-  eu=acha(G,meuId);
+  eu=acha(G,meuId);window.vivoAgora=eu.vivo;
   if(G.ep!==ultEp||eu.vent>=0){ultEp=G.ep;pos.x=eu.x;pos.y=eu.y}
   andando=false;
   if(G.fase==='revela'){telaRevela()}else if(G.fase==='jogo'){

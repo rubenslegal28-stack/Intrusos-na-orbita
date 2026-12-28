@@ -8,10 +8,11 @@ if(!window.claude)window.claude={use:async()=>{
   const es=new EventSource('eventos?'+q);
   async function envia(){if(enviando){pendente=true;return}enviando=true;
    try{await fetch('estado?'+q,{method:'POST',body:JSON.stringify(minha)})}finally{enviando=false;if(pendente){pendente=false;envia().catch(()=>{})}}}
-  const api={peers:()=>[{peer:id,sameTab:true,presence:minha},...outros],
+  const api={id,aoSinal:null,sinal:(para,m)=>fetch('sinal?'+q+'&para='+para,{method:'POST',body:JSON.stringify(m)}).catch(()=>{}),peers:()=>[{peer:id,sameTab:true,presence:minha},...outros],
    presence:p=>{Object.assign(minha,p);return envia()},
-   leave:()=>es.close()};
+   leave:()=>{es.close();if(window.salaVoz===api)window.salaVoz=null}};
+  es.addEventListener('sinal',e=>{const d=JSON.parse(e.data);api.aoSinal?.(d.de,d.m)});
   es.onmessage=e=>{outros=JSON.parse(e.data).filter(([k])=>k!==id).map(([k,v])=>({peer:k,sameTab:false,presence:v}))};
-  es.onopen=()=>ok(api);es.onerror=()=>{if(es.readyState===2)erro(new Error('sala cheia ou indisponível'))};
+  es.onopen=()=>{window.salaVoz=api;ok(api)};es.onerror=()=>{if(es.readyState===2)erro(new Error('sala cheia ou indisponível'))};
  })};
 }};
