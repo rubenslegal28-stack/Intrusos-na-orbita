@@ -94,7 +94,7 @@ details>*:not(summary){margin-top:8px}#rede{font-size:13px;color:#aab}
 <button id="bUsar">Usar (E)</button><button id="bRep">Reportar (R)</button>
 <button id="bKill">Eliminar (Q)</button><button id="bVent">Tubo (V)</button>
 <button id="bSab">⚠ Sabotar</button>
-<button id="bMapa">🗺️ Mapa</button><button id="bEsc">🛡️ Proteger</button>
+<button id="bFunc" style="display:none"></button><button id="bMapa">🗺️ Mapa</button><button id="bEsc">🛡️ Proteger</button>
 </div>
 <div id="aviso"></div>
 <button id="bQuit" style="display:none;position:fixed;right:54px;top:24px;z-index:9;padding:4px 10px;background:#7a2733">Sair</button>
@@ -126,7 +126,8 @@ details>*:not(summary){margin-top:8px}#rede{font-size:13px;color:#aab}
 <div id="soHost" style="display:contents">
 <label>Mapa</label><select id="mapa"></select>
 <label>Total de jogadores (bots completam)</label><select id="total"></select>
-<label>Impostores</label><select id="nimp"><option>1</option><option>2</option></select>
+<label>Impostores</label><select id="nimp"><option>1</option><option>2</option><option>3</option></select>
+<label>Funções especiais</label><select id="funcoes"><option value="1">Ligadas</option><option value="0">Desligadas</option></select>
 <div id="opcoes" style="display:contents"></div>
 <button id="bPadrao">Restaurar padrão</button>
 </div>
@@ -155,6 +156,7 @@ details>*:not(summary){margin-top:8px}#rede{font-size:13px;color:#aab}
 <script src="rede.js"></script>
 <script src="tres.js"></script>
 <script src="jogo.js"></script>
+<script src="extra.js"></script>
 <script src="voz.js"></script>
 <script src="vivo.js"></script>
 </body></html>
